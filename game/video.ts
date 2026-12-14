@@ -53,6 +53,7 @@ export class VideoElement {
         });
 
         this.current = this.boot;
+        this.time = 0;
 
         this.load();
     }

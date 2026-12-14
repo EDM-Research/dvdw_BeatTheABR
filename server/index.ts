@@ -1,55 +1,41 @@
-export function startHTTPServer() {
+import { createScoreStore, parseSubmission } from "./scores";
+
+export function startHTTPServer({
+    port = 3000,
+    // set HOST=0.0.0.0 to let other machines on the network connect
+    hostname = process.env.HOST || 'localhost',
+    scoreFile = './data/scores.json',
+} = {}) {
+    const scores = createScoreStore(scoreFile);
+
     const server = Bun.serve({
-        port: 3000,
-        fetch(request) {
+        port,
+        hostname,
+        // no error pages with stack traces and folder paths
+        development: false,
+        async fetch(request) {
             const url = new URL(request.url);
-            if (url.pathname.startsWith('/scoreboard/')) {
-                return HandleScoreboard(url.pathname.split('/scoreboard/')[1], request.body);
+
+            if (url.pathname === '/scoreboard/get') {
+                return Response.json(await scores.read());
             }
-            else if (url.pathname === '/') {
-                url.pathname = 'index.html';
+
+            if (url.pathname === '/scoreboard/post' && request.method === 'POST') {
+                const submission = parseSubmission(await request.json().catch(() => null));
+                if (!submission) {
+                    return new Response('Invalid score', { status: 400 });
+                }
+                return Response.json(await scores.add(submission.game, submission.entry));
             }
-            return new Response(Bun.file('./dist' + url.pathname));
+
+            const file = Bun.file('./dist' + (url.pathname === '/' ? '/index.html' : url.pathname));
+            if (!(await file.exists())) {
+                return new Response('Not found', { status: 404 });
+            }
+            return new Response(file);
         },
     });
 
-    console.log(`Listening on localhost:${server.port}`);
-}
-
-async function HandleScoreboard(action: string, body: ReadableStream<Uint8Array> | null): Promise<Response> {
-    let data: any = {}
-    let payload: any | undefined = undefined;
-    const scoreFile = './data/scores.json';
-
-    if (body) {
-        payload = await Bun.readableStreamToJSON(body);
-    }
-
-    switch (action) {
-        case 'get':
-            data = await Bun.file(scoreFile).json();
-            break;
-
-        case 'post':
-            if (!payload) {
-                console.warn('post without payload!');
-                break;
-            }
-            data = await Bun.file(scoreFile).json();
-            if (!data[payload['game']]) {
-                data[payload['game']] = [];
-            }
-            data[payload['game']].push({
-                "name": payload['name'],
-                "score": payload['score'],
-                "diff": payload['diff'],
-            });
-            Bun.write(scoreFile, JSON.stringify(data));
-            break;
-
-        default:
-            break;
-    }
-
-    return Response.json(data);
+    console.log(`Listening on http://${server.hostname}:${server.port}`);
+    return server;
 }

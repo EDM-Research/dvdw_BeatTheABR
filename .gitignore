@@ -1,5 +1,8 @@
 # local
 dist/index.js
+dist/scoreboard.js
+data/*.tmp
+*.tsbuildinfo
 dist/videos
 
 # Based on https://raw.githubusercontent.com/github/gitignore/main/Node.gitignore

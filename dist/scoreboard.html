@@ -20,82 +20,6 @@
             background-color: #CD7F32;
         }
     </style>
-
-    <script>
-        function setScores(data, elId) {
-            data.sort((a, b) => { return b['score'] - a['score'] });
-
-            let element = document.getElementById(elId);
-            while (element.firstChild) {
-                element.removeChild(element.lastChild);
-            }
-
-            let newCard = null;
-            let lastScore = null;
-            let count = 0;
-
-            for (let i = 0; count < 10 && i < data.length; i++) {
-                const e = data[i];
-
-                if (lastScore && lastScore !== e['score']) {
-                    element.appendChild(newCard);
-                    count += 1;
-                    newCard = null;
-                    if (count >= 10) {
-                        break;
-                    }
-                } else if (lastScore) {
-                    let names = newCard.getElementsByClassName('card-title')[0];
-                    names.innerText += ' & ' + e['name'];
-                    if (e['diff']) {
-                        names.innerText += ' [' + e['diff'] + ']';
-                    }
-                }
-
-                if (!newCard) {
-                    newCard = document.createElement('div');
-                    newCard.classList.add('card');
-                    newCard.classList.add('p-2');
-
-                    if (i === 0) {
-                        newCard.classList.add('gold');
-                    } else if (i === 1) {
-                        newCard.classList.add('silver');
-                    } else if (i === 2) {
-                        newCard.classList.add('bronze');
-                    }
-
-                    let names = document.createElement('h2');
-                    names.id = 'names';
-                    names.classList.add('card-title');
-                    names.classList.add('text-center');
-                    names.innerText = e['name'];
-                    if (e['diff']) {
-                        names.innerText += ' [' + e['diff'] + ']';
-                    }
-                    newCard.appendChild(names);
-
-                    let score = document.createElement('h4');
-                    score.classList.add('card-subtitle');
-                    score.classList.add('text-center');
-                    score.innerText = e['score'];
-                    lastScore = e['score'];
-                    newCard.appendChild(score);
-                }
-            }
-
-            if (newCard) {
-                element.appendChild(newCard);
-            }
-        }
-
-        const interval = setInterval(async function () {
-            const response = await fetch('./scoreboard/get');
-            const data = await response.json();
-            setScores(data['flappy'], 'flappy-scores');
-            setScores(data['karaoke'], 'karaoke-scores');
-        }, 5000);
-    </script>
 </head>
 
 <body>
@@ -124,6 +48,8 @@
             </div>
         </div>
     </div>
+
+    <script src="scoreboard.js"></script>
 </body>
 
 </html>

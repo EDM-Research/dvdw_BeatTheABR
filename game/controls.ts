@@ -1,3 +1,6 @@
+import { Difficulty, GameName, MaxNameLength } from "./rules";
+import { scoreStore } from "./scorestore";
+
 const controlStyle = ['border', 'border-dark', 'my-3'];
 
 export class ControlsElement {
@@ -10,6 +13,9 @@ export class ControlsElement {
     nameInput: HTMLInputElement;
     scoreSubmit: HTMLButtonElement;
 
+    /** Set while a finished round waits to be submitted. */
+    private finished: { difficulty: Difficulty } | null = null;
+
     constructor(parent: HTMLElement) {
         this.scoreElement = document.createElement('div');
         this.scoreValue = 0;
@@ -21,6 +27,7 @@ export class ControlsElement {
         this.styleInput(this.nameInput);
         this.nameInput.placeholder = 'Name';
         this.nameInput.type = 'text';
+        this.nameInput.maxLength = MaxNameLength;
         this.nameInput.disabled = true;
         parent.appendChild(this.nameInput);
 
@@ -28,23 +35,7 @@ export class ControlsElement {
         this.styleButton(this.scoreSubmit);
         this.scoreSubmit.innerText = 'Submit Score';
         this.scoreSubmit.disabled = true;
-        this.scoreSubmit.onclick = () => {
-            if (!this.nameInput.value) {
-                return;
-            }
-            fetch('./scoreboard/post', {
-                method: 'POST',
-                body: JSON.stringify({
-                    'game': this.stateSelect.value,
-                    'name': this.nameInput.value,
-                    'score': Math.round(this.scoreValue),
-                    'diff': this.difficultySelect.value[0],
-                }),
-            });
-            this.nameInput.value = '';
-            this.nameInput.disabled = true;
-            this.scoreSubmit.disabled = true;
-        };
+        this.scoreSubmit.onclick = () => { this.submitScore(); };
         parent.appendChild(this.scoreSubmit);
 
         parent.appendChild(document.createElement('br'));
@@ -73,8 +64,40 @@ export class ControlsElement {
 
     public reset() {
         this.score = 0;
+        this.finished = null;
         this.nameInput.disabled = true;
         this.scoreSubmit.disabled = true;
+        this.scoreSubmit.innerText = 'Submit Score';
+    }
+
+    private async submitScore() {
+        const finished = this.finished;
+        const name = this.nameInput.value.trim();
+        if (!finished || !name) {
+            return;
+        }
+        this.scoreSubmit.disabled = true;
+
+        const saved = await scoreStore.save(this.stateSelect.value as GameName, {
+            name,
+            score: Math.round(this.scoreValue),
+            diff: finished.difficulty[0],
+        });
+
+        // the game was reset while the request was running
+        if (this.finished !== finished) {
+            return;
+        }
+
+        if (saved) {
+            this.finished = null;
+            this.nameInput.value = '';
+            this.nameInput.disabled = true;
+            this.scoreSubmit.innerText = 'Submit Score';
+        } else {
+            this.scoreSubmit.disabled = false;
+            this.scoreSubmit.innerText = 'Failed, retry';
+        }
     }
 
     public get score(): number {
@@ -86,7 +109,8 @@ export class ControlsElement {
         this.scoreElement.innerText = 'Score: ' + Math.round(this.scoreValue);
     }
 
-    public enableScoreSubmit() {
+    public enableScoreSubmit(difficulty: Difficulty) {
+        this.finished = { difficulty };
         this.nameInput.disabled = false;
         this.scoreSubmit.disabled = false;
     }
