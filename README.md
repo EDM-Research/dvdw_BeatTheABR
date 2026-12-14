@@ -52,6 +52,9 @@ including `videos/`, to any web host. `bun run build` switches back.
 - The web server must support range requests, or the video cannot seek.
   `python -m http.server` does not.
 
+The pages have a light and a dark theme. They follow the system setting until the
+switch in the header is used; that choice is kept in the browser.
+
 To check the code:
 
 ```bash

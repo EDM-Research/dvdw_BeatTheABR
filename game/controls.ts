@@ -1,73 +1,99 @@
 import { Difficulty, GameName, MaxNameLength } from "./rules";
 import { scoreStore } from "./scorestore";
 
-const controlStyle = ['border', 'border-dark', 'my-3'];
+export interface VideoInfo {
+    title: string;
+    summary: string;
+    /** Shown under the player, may contain markup. */
+    help: string;
+    length: string;
+}
+
+/** Keeps a mouse click from focusing a button, so that Space stays a game key. */
+function keepFocus(button: HTMLButtonElement) {
+    button.onmousedown = (event) => event.preventDefault();
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.textContent = text;
+    return el;
+}
+
+function videoCard(thumbnail: string, badge: string, title: string, summary: string, icon = '') {
+    const card = element('button', 'video-card');
+    card.type = 'button';
+    keepFocus(card);
+
+    const thumb = element('span', `thumb thumb-${thumbnail}`, icon);
+    thumb.dataset.badge = badge;
+    const text = element('span');
+    text.append(element('strong', '', title), element('small', '', 'UHasselt EDM'), element('small', '', summary));
+    card.append(thumb, text);
+    return card;
+}
 
 export class ControlsElement {
     scoreElement: HTMLElement;
     scoreValue: number;
-    stateSelect: HTMLSelectElement;
-    difficultySelect: HTMLSelectElement;
     resetBtn: HTMLButtonElement;
     reloadBtn: HTMLButtonElement;
     nameInput: HTMLInputElement;
     scoreSubmit: HTMLButtonElement;
 
+    /** The selected game. */
+    state = '';
+    difficulty: Difficulty = 'Easy';
+    onStateChange: (state: string) => void = () => { };
+
+    private chips: HTMLElement;
+    private playlist: HTMLElement;
+    private cards: Record<string, HTMLButtonElement> = {};
+    private videos: Record<string, VideoInfo> = {};
+
     /** Set while a finished round waits to be submitted. */
     private finished: { difficulty: Difficulty } | null = null;
 
     constructor(parent: HTMLElement) {
-        this.scoreElement = document.createElement('div');
+        const round = element('section', 'round');
+        const score = element('div', 'score');
+        this.scoreElement = element('strong');
+        score.append(element('span', '', 'Score'), this.scoreElement);
         this.scoreValue = 0;
-        this.styleMessage(this.scoreElement);
-        parent.appendChild(this.scoreElement);
         this.score = 0;
 
-        this.nameInput = document.createElement('input');
-        this.styleInput(this.nameInput);
-        this.nameInput.placeholder = 'Name';
+        const form = element('form', 'submit');
+        this.nameInput = element('input');
+        this.nameInput.placeholder = 'Add your name...';
         this.nameInput.type = 'text';
         this.nameInput.maxLength = MaxNameLength;
         this.nameInput.disabled = true;
-        parent.appendChild(this.nameInput);
-
-        this.scoreSubmit = document.createElement('button');
-        this.styleButton(this.scoreSubmit);
-        this.scoreSubmit.innerText = 'Submit Score';
+        this.scoreSubmit = element('button', '', 'Submit score');
         this.scoreSubmit.disabled = true;
-        this.scoreSubmit.onclick = () => { this.submitScore(); };
-        parent.appendChild(this.scoreSubmit);
+        form.onsubmit = (event) => {
+            event.preventDefault();
+            this.submitScore();
+        };
+        form.append(this.nameInput, this.scoreSubmit);
+        round.append(score, form);
 
-        parent.appendChild(document.createElement('br'));
-        parent.appendChild(document.createElement('br'));
+        this.chips = element('div', 'chips');
+        this.playlist = element('div');
 
-        this.stateSelect = document.createElement('select');
-        this.styleButton(this.stateSelect);
-        this.stateSelect.classList.add('text-center');
-        parent.appendChild(this.stateSelect);
+        this.resetBtn = videoCard('restart', 'REPLAY', 'Restart round', 'Start over with a score of zero', '↻');
+        this.reloadBtn = videoCard('reload', 'FIX', 'Reload page', 'When the video gets stuck', '⟳');
 
-        this.difficultySelect = document.createElement('select');
-        this.styleButton(this.difficultySelect);
-        this.difficultySelect.classList.add('text-center');
-        parent.appendChild(this.difficultySelect);
-
-        this.resetBtn = document.createElement('button');
-        this.styleButton(this.resetBtn);
-        this.resetBtn.innerText = 'Reset';
-        parent.appendChild(this.resetBtn);
-
-        this.reloadBtn = document.createElement('button');
-        this.styleButton(this.reloadBtn);
-        this.reloadBtn.innerText = 'Reload Page';
-        parent.appendChild(this.reloadBtn);
+        parent.append(round, this.chips, this.playlist, this.resetBtn, this.reloadBtn);
     }
 
     public reset() {
         this.score = 0;
+        this.setProgress(0);
         this.finished = null;
         this.nameInput.disabled = true;
         this.scoreSubmit.disabled = true;
-        this.scoreSubmit.innerText = 'Submit Score';
+        this.scoreSubmit.innerText = 'Submit score';
     }
 
     private async submitScore() {
@@ -78,7 +104,7 @@ export class ControlsElement {
         }
         this.scoreSubmit.disabled = true;
 
-        const saved = await scoreStore.save(this.stateSelect.value as GameName, {
+        const saved = await scoreStore.save(this.state as GameName, {
             name,
             score: Math.round(this.scoreValue),
             diff: finished.difficulty[0],
@@ -93,7 +119,7 @@ export class ControlsElement {
             this.finished = null;
             this.nameInput.value = '';
             this.nameInput.disabled = true;
-            this.scoreSubmit.innerText = 'Submit Score';
+            this.scoreSubmit.innerText = 'Submit score';
         } else {
             this.scoreSubmit.disabled = false;
             this.scoreSubmit.innerText = 'Failed, retry';
@@ -106,7 +132,7 @@ export class ControlsElement {
 
     public set score(v: number) {
         this.scoreValue = v;
-        this.scoreElement.innerText = 'Score: ' + Math.round(this.scoreValue);
+        this.scoreElement.textContent = String(Math.round(this.scoreValue));
     }
 
     public enableScoreSubmit(difficulty: Difficulty) {
@@ -115,42 +141,52 @@ export class ControlsElement {
         this.scoreSubmit.disabled = false;
     }
 
-    public setStates(states: any) {
-        for (const s in states) {
-            if (Object.prototype.hasOwnProperty.call(states, s)) {
-                const sk = states[s];
-                let option = document.createElement('option');
-                option.value = s;
-                option.innerText = sk;
-                this.stateSelect.appendChild(option);
-            }
+    /** How far the round is, from 0 to 1. */
+    public setProgress(fraction: number) {
+        const bar = document.getElementById('progress');
+        if (bar) {
+            bar.style.width = `${fraction * 100}%`;
         }
     }
 
-    public setDifficulties(difficulties: string[]) {
-        difficulties.forEach(d => {
-            let option = document.createElement('option');
-            option.value = d;
-            option.innerText = d;
-            this.difficultySelect.appendChild(option);
+    public setStates(videos: Record<string, VideoInfo>, selected: string) {
+        this.videos = videos;
+        for (const [state, video] of Object.entries(videos)) {
+            const card = videoCard(state, video.length, video.title, video.summary);
+            card.onclick = () => {
+                if (state !== this.state) {
+                    this.select(state);
+                    this.onStateChange(state);
+                }
+            };
+            this.cards[state] = card;
+            this.playlist.appendChild(card);
+        }
+        this.select(selected);
+    }
+
+    public setDifficulties(difficulties: Difficulty[]) {
+        difficulties.forEach(difficulty => {
+            const chip = element('button', 'chip', difficulty);
+            chip.type = 'button';
+            keepFocus(chip);
+            chip.setAttribute('aria-pressed', String(difficulty === this.difficulty));
+            chip.onclick = () => {
+                this.difficulty = difficulty;
+                for (const other of this.chips.children) {
+                    other.setAttribute('aria-pressed', String(other === chip));
+                }
+            };
+            this.chips.appendChild(chip);
         });
     }
 
-    private styleButton(element: HTMLElement) {
-        controlStyle.forEach(styleCLass => {
-            element.classList.add(styleCLass);
-        });
-        element.classList.add('controls-button');
-    }
-
-    private styleMessage(element: HTMLElement) {
-        controlStyle.forEach(styleCLass => {
-            element.classList.add(styleCLass);
-        });
-        element.classList.add('controls-message', 'text-center', 'fw-bold', 'fs-4', 'py-5');
-    }
-
-    private styleInput(element: HTMLElement) {
-        element.classList.add('controls-input');
+    private select(state: string) {
+        this.state = state;
+        for (const [name, card] of Object.entries(this.cards)) {
+            card.setAttribute('aria-current', String(name === state));
+        }
+        document.getElementById('now-title')!.textContent = this.videos[state].title;
+        document.getElementById('now-help')!.innerHTML = this.videos[state].help;
     }
 }

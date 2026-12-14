@@ -2,30 +2,26 @@
 import { rankScores, ScoreEntry } from "./ranking";
 import { scoreStore } from "./scorestore";
 
-const Medals = ['gold', 'silver', 'bronze'];
-
 function textElement(tag: string, className: string, text: string) {
     const element = document.createElement(tag);
-    element.classList.add(className, 'text-center');
+    element.className = className;
     element.innerText = text;
     return element;
 }
 
 function setScores(entries: ScoreEntry[] | undefined, elementId: string) {
-    const cards = rankScores(entries).map((rank, place) => {
-        const card = document.createElement('div');
-        card.classList.add('card', 'p-2');
-        if (place < Medals.length) {
-            card.classList.add(Medals[place]);
-        }
-        card.append(
-            textElement('h2', 'card-title', rank.names),
-            textElement('h4', 'card-subtitle', String(rank.score)),
+    const rows = rankScores(entries).map((rank, index) => {
+        const row = document.createElement('li');
+        row.append(
+            textElement('span', 'place', String(index + 1)),
+            textElement('span', 'names', rank.names),
+            textElement('span', 'points', String(rank.score)),
         );
-        return card;
+        return row;
     });
 
-    document.getElementById(elementId)?.replaceChildren(...cards);
+    const empty = textElement('li', 'empty', 'No scores yet. Play a round!');
+    document.getElementById(elementId)?.replaceChildren(...(rows.length ? rows : [empty]));
 }
 
 async function refresh() {

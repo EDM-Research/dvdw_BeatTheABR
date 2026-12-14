@@ -6,55 +6,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beat The ABR</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./bootstrap/bootstrap.min.css">
-    <style>
-        #video video {
-            width: 888px;
-        }
-        .controls-button {
-            width: 210px;
-            height: 130px;
-        }
-        .controls-message {
-            width: 210px;
-            height: 130px;
-            background-color: lightgray;
-        }
-    </style>
+    <link rel="stylesheet" href="./style.css">
+    <script src="theme.js"></script>
 </head>
 
 <body>
-    <header class="py-3 mb-3 border-bottom">
-        <div class="container-fluid d-grid gap-3 align-items-center" style="grid-template-columns: 1fr 2fr 1fr;">
-            <div id="logo">
-                <img style="height: 40px;" src="./assets/EDM-logo.jpg">
-            </div>
-            <div id="search">
-                <input class="form-control" type="search" placeholder="Search..." aria-label="search">
-            </div>
-            <div style="padding-left: 20em;">
-                <a href="./scoreboard.html"><button>Scoreboard</button></a>
-            </div>
+    <header class="topbar">
+        <a class="brand" href="./index.html"><img src="./assets/EDM-logo.jpg" alt="UHasselt EDM">Beat The ABR</a>
+        <div class="search">
+            <input type="search" placeholder="Search" aria-label="Search">
+            <span aria-hidden="true">🔍</span>
         </div>
+        <nav class="topnav">
+            <button type="button" id="theme" class="theme-switch" role="switch" aria-label="Dark theme">
+                <span aria-hidden="true">☀️</span><span aria-hidden="true">🌙</span>
+            </button>
+            <a class="pill" href="./scoreboard.html" aria-label="Scoreboard">🏆<span class="label">Scoreboard</span></a>
+            <span class="avatar" aria-hidden="true">U</span>
+        </nav>
     </header>
-    <div class="container">
-        <div class="row">
-            <div class="col-md-8" id="game">
+
+    <main class="watch">
+        <div>
+            <div class="player">
                 <div id="video"></div>
+                <div class="progress"><div id="progress"></div></div>
                 <div id="abr"></div>
-                <div id="title">
-                    <h2>Beat The ABR</h2>
-                    <h5>Controls</h5>
-                    <div>Spacebar: jump bird</div>
-                    <div>Arrow up/down: move player up/down</div>
-                    <br/>
-                    <div>If an error occurs: reload the page</div>
+            </div>
+            <div id="info">
+                <h1 id="now-title">Beat The ABR</h1>
+                <div class="channel">
+                    <span class="avatar" aria-hidden="true">E</span>
+                    <div><strong>UHasselt EDM</strong><small>Adaptive bitrate streaming, the game</small></div>
+                </div>
+                <div class="description">
+                    <p id="now-help"></p>
+                    <p>If an error occurs, reload the page.</p>
                 </div>
             </div>
-            <div id="controls" style="overflow: hidden; padding-left: 4em;" class="col-md-4">
-            </div>
         </div>
-    </div>
+        <aside id="controls"></aside>
+    </main>
 
     <script src="index.js"></script>
 </body>

@@ -1,6 +1,6 @@
 import * as ph from "phaser";
 import type { GameElement } from "../game";
-import { Black, Blue, Height, Margin, Red, Width, Yellow } from "../layout";
+import { Height, Margin, TextStyle, Width } from "../layout";
 import { Scene } from "./base";
 
 export class DemoScene extends Scene {
@@ -8,6 +8,7 @@ export class DemoScene extends Scene {
     lineActiveGraphics: ph.GameObjects.Graphics | undefined;
 
     lines: ph.Geom.Line[];
+    labels: ph.GameObjects.Text[] = [];
     pointerPlay: ph.GameObjects.Sprite | undefined;
     pointerPause: ph.GameObjects.Sprite | undefined;
 
@@ -25,15 +26,15 @@ export class DemoScene extends Scene {
     }
 
     public init() {
-        this.cameras.main.setBackgroundColor(Blue);
-
-        this.lineGraphics = this.add.graphics({ lineStyle: { width: 4, color: Yellow } });
-        this.lineActiveGraphics = this.add.graphics({ lineStyle: { width: 4, color: Red } });
+        this.lineGraphics = this.add.graphics();
+        this.lineActiveGraphics = this.add.graphics();
     }
 
     public preload() {
-        this.load.image('play', './assets/play.png');
-        this.load.image('pause', './assets/pause.png');
+        for (const suffix of ['', '-dark']) {
+            this.load.image('play' + suffix, `./assets/play${suffix}.png`);
+            this.load.image('pause' + suffix, `./assets/pause${suffix}.png`);
+        }
     }
 
     public create() {
@@ -48,9 +49,9 @@ export class DemoScene extends Scene {
             this.lines?.push(l);
 
             if (i === 0) {
-                this.add.text(10, h, 'High Quality', { fontSize: 30, color: Black.toString() });
+                this.labels.push(this.add.text(14, h - 32, 'High Quality', TextStyle));
             } else if (i === this.ge.video.max - 1) {
-                this.add.text(10, h, 'Low Quality', { fontSize: 30, color: Black.toString() });
+                this.labels.push(this.add.text(14, h + 8, 'Low Quality', TextStyle));
             }
         }
 
@@ -93,8 +94,13 @@ export class DemoScene extends Scene {
     }
 
     public update(time: number, delta: number): void {
-        this.lineGraphics?.clear();
-        this.lineActiveGraphics?.clear();
+        const colors = this.applyTheme();
+        this.labels.forEach(label => this.colorText(label, colors.text));
+        this.setSpriteTexture(this.pointerPlay, 'play' + colors.sprites);
+        this.setSpriteTexture(this.pointerPause, 'pause' + colors.sprites);
+
+        this.lineGraphics?.clear().lineStyle(4, colors.lane);
+        this.lineActiveGraphics?.clear().lineStyle(4, colors.accent);
 
         let currentY = 0;
 

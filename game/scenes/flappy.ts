@@ -1,6 +1,6 @@
 import * as ph from "phaser";
 import type { GameElement } from "../game";
-import { Blue, Height, Width } from "../layout";
+import { Height, themeColors, Width } from "../layout";
 import { TimedScene } from "./base";
 
 export class FlappyScene extends TimedScene {
@@ -40,13 +40,10 @@ export class FlappyScene extends TimedScene {
         this.lqTime = 0;
     }
 
-    public init() {
-        this.cameras.main.setBackgroundColor(Blue);
-    }
-
     public preload() {
-        this.load.image('bird1', './assets/bird1.png');
-        this.load.image('bird2', './assets/bird2.png');
+        for (const key of ['bird1', 'bird2', 'bird1-dark', 'bird2-dark']) {
+            this.load.image(key, `./assets/${key}.png`);
+        }
         this.load.image('green', './assets/green.png');
         this.load.image('green50', './assets/green50.png');
         this.load.image('red', './assets/red.png');
@@ -64,16 +61,18 @@ export class FlappyScene extends TimedScene {
         this.ground.setOrigin(0, 0);
         this.ground.body.updateFromGameObject();
 
-        this.anims.create({
-            key: 'fly',
-            frames: [
-                { key: 'bird1' },
-                { key: 'bird2' },
-            ],
-            frameRate: 12,
-            repeat: -1
-        });
-        this.bird = this.physics.add.sprite(Width / 3, Height / 2, 'bird1').play('fly');
+        for (const suffix of ['', '-dark']) {
+            this.anims.create({
+                key: 'fly' + suffix,
+                frames: [
+                    { key: 'bird1' + suffix },
+                    { key: 'bird2' + suffix },
+                ],
+                frameRate: 12,
+                repeat: -1
+            });
+        }
+        this.bird = this.physics.add.sprite(Width / 3, Height / 2, 'bird1').play('fly' + themeColors().sprites);
         this.bird.body?.setCircle(17, 20, 15);
 
         this.addTimerText();
@@ -115,6 +114,8 @@ export class FlappyScene extends TimedScene {
 
     public update(time: number, delta: number): void {
         this.showTimeLeft();
+        // does nothing if this animation is already playing
+        this.bird?.play('fly' + themeColors().sprites, true);
 
         if (this.started) {
             if (this.beginRound()) {

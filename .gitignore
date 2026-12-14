@@ -1,6 +1,7 @@
 # local
 dist/index.js
 dist/scoreboard.js
+dist/theme.js
 data/*.tmp
 *.tsbuildinfo
 dist/videos

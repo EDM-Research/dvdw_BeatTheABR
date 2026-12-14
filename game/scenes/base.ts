@@ -1,6 +1,6 @@
 import * as ph from "phaser";
 import type { GameElement } from "../game";
-import { Black } from "../layout";
+import { TextStyle, themeColors } from "../layout";
 import { Difficulties, Difficulty, RoundMs } from "../rules";
 
 export abstract class Scene extends ph.Scene {
@@ -12,6 +12,26 @@ export abstract class Scene extends ph.Scene {
     }
 
     public abstract reset(): void;
+
+    /** Call every frame: the page theme can change at any time. */
+    protected applyTheme() {
+        const colors = themeColors();
+        this.cameras.main.setBackgroundColor(colors.playfield);
+        return colors;
+    }
+
+    protected colorText(text: ph.GameObjects.Text | undefined, color: string) {
+        // setColor redraws the text, so only call it on a change
+        if (text && text.style.color !== color) {
+            text.setColor(color);
+        }
+    }
+
+    protected setSpriteTexture(sprite: ph.GameObjects.Sprite | undefined, key: string) {
+        if (sprite && sprite.texture.key !== key) {
+            sprite.setTexture(key);
+        }
+    }
 }
 
 /** A scene played as one timed round, after which the score can be submitted. */
@@ -35,11 +55,13 @@ export abstract class TimedScene extends Scene {
     }
 
     protected addTimerText() {
-        this.timerText = this.add.text(10, 20, 'Time Left: ', { fontSize: 30, color: Black.toString() });
+        this.timerText = this.add.text(14, 28, 'Time Left: ', TextStyle);
     }
 
     protected showTimeLeft() {
+        this.colorText(this.timerText, this.applyTheme().text);
         this.timerText?.setText('Time left: ' + Math.round(this.timer / 1000) + 's');
+        this.ge.controls.setProgress(1 - this.timer / RoundMs);
     }
 
     /** Returns true on the first frame of a round only. */
@@ -47,7 +69,7 @@ export abstract class TimedScene extends Scene {
         if (this.difficulty) {
             return false;
         }
-        this.difficulty = this.ge.controls.difficultySelect.value as Difficulty;
+        this.difficulty = this.ge.controls.difficulty;
         this.diffMod = Difficulties[this.difficulty];
         return true;
     }

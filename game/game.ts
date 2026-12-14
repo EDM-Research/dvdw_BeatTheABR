@@ -2,7 +2,8 @@ import { ControlsElement } from "./controls";
 import { VideoElement } from "./video";
 import * as ph from "phaser";
 import { Height, Width } from "./layout";
-import { Difficulties } from "./rules";
+import { Difficulties, Difficulty } from "./rules";
+import { Videos } from "./videos";
 import { Scene } from "./scenes/base";
 import { DemoScene } from "./scenes/demo";
 import { FlappyScene } from "./scenes/flappy";
@@ -19,25 +20,18 @@ export class GameElement {
         this.video = video;
         this.controls = controls;
 
-        let states: any = {
-            'demo': 'Demo',
-            'flappy': 'Flappy ABR',
-            'karaoke': 'Bit Rate Optimizer',
-        };
-
         // setup controls
         this.controls.resetBtn.onclick = () => { this.reset(); };
         this.controls.reloadBtn.onclick = () => { window.location.reload(); };
-        this.controls.setStates(states);
-        this.controls.stateSelect.onchange = () => {
-            let nstate = this.controls.stateSelect.selectedOptions[0].value;
+        this.controls.setStates(Videos, 'demo');
+        this.controls.onStateChange = (nstate) => {
             this.engine.scene.switch(this.state, nstate);
             this.state = nstate;
 
             this.reset();
         };
 
-        this.controls.setDifficulties(Object.keys(Difficulties));
+        this.controls.setDifficulties(Object.keys(Difficulties) as Difficulty[]);
 
         this.engine = new ph.Game({
             width: Width,

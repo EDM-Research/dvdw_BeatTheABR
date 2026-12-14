@@ -6,48 +6,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scoreboard - Beat The ABR</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./bootstrap/bootstrap.min.css">
-    <style>
-        .gold {
-            background-color: gold;
-        }
-
-        .silver {
-            background-color: silver;
-        }
-
-        .bronze {
-            background-color: #CD7F32;
-        }
-    </style>
+    <link rel="stylesheet" href="./style.css">
+    <script src="theme.js"></script>
 </head>
 
 <body>
-    <header class="py-3 mb-3 border-bottom">
-        <div class="container-fluid d-grid gap-3 align-items-center" style="grid-template-columns: 1fr 2fr 1fr;">
-            <div id="logo">
-                <img style="height: 40px;" src="./assets/EDM-logo.jpg">
-            </div>
-            <div class="text-center">
-                <h1>Scoreboard</h1>
-            </div>
-            <div style="padding-left: 20em;">
-                <!-- spacing -->
-            </div>
-        </div>
+    <header class="topbar">
+        <a class="brand" href="./index.html"><img src="./assets/EDM-logo.jpg" alt="UHasselt EDM">Beat The ABR</a>
+        <div></div>
+        <nav class="topnav">
+            <button type="button" id="theme" class="theme-switch" role="switch" aria-label="Dark theme">
+                <span aria-hidden="true">☀️</span><span aria-hidden="true">🌙</span>
+            </button>
+            <a class="pill" href="./index.html" aria-label="Back to the game">▶<span class="label">Back to the game</span></a>
+        </nav>
     </header>
-    <div class="container">
-        <div class="row align-items-start">
-            <div class="col" id="flappy">
+
+    <main class="boards">
+        <section class="board">
+            <header>
+                <div class="thumb thumb-flappy" data-badge="TOP 10"></div>
                 <h2>Flappy ABR</h2>
-                <div id="flappy-scores"></div>
-            </div>
-            <div class="col" id="karaoke">
+            </header>
+            <ol id="flappy-scores"></ol>
+        </section>
+        <section class="board">
+            <header>
+                <div class="thumb thumb-karaoke" data-badge="TOP 10"></div>
                 <h2>Bit Rate Optimizer</h2>
-                <div id="karaoke-scores"></div>
-            </div>
-        </div>
-    </div>
+            </header>
+            <ol id="karaoke-scores"></ol>
+        </section>
+    </main>
 
     <script src="scoreboard.js"></script>
 </body>

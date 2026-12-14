@@ -1,6 +1,6 @@
 import * as ph from "phaser";
 import type { GameElement } from "../game";
-import { Blue, Height, Margin, Red, Width, Yellow } from "../layout";
+import { Height, Margin, themeColors, Width } from "../layout";
 import { TimedScene } from "./base";
 
 export class KaraokeScene extends TimedScene {
@@ -52,14 +52,13 @@ export class KaraokeScene extends TimedScene {
     }
 
     public init() {
-        this.cameras.main.setBackgroundColor(Blue);
-
-        this.lineGraphics = this.add.graphics({ lineStyle: { width: 4, color: Yellow } });
-        this.lineActiveGraphics = this.add.graphics({ lineStyle: { width: 4, color: Red } });
+        this.lineGraphics = this.add.graphics();
+        this.lineActiveGraphics = this.add.graphics();
     }
 
     public preload() {
         this.load.image('play', './assets/play.png');
+        this.load.image('play-dark', './assets/play-dark.png');
         this.load.image('angry', './assets/angry.png');
 
         this.load.image('red50', './assets/red50.png');
@@ -117,8 +116,11 @@ export class KaraokeScene extends TimedScene {
     }
 
     public update(time: number, delta: number): void {
-        this.lineGraphics?.clear();
-        this.lineActiveGraphics?.clear();
+        const colors = themeColors();
+        this.setSpriteTexture(this.pointerPlay, 'play' + colors.sprites);
+
+        this.lineGraphics?.clear().lineStyle(4, colors.lane);
+        this.lineActiveGraphics?.clear().lineStyle(4, colors.accent);
 
         this.showTimeLeft();
 
