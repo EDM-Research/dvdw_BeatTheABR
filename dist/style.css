@@ -176,6 +176,8 @@ button:disabled { cursor: default; }
 .channel small { display: block; color: var(--muted); }
 .description { padding: 12px 16px; background: var(--surface); border-radius: var(--radius); }
 .description p + p { margin-top: 8px; color: var(--muted); }
+.credit { font-size: 12px; }
+.credit a { text-decoration: underline; }
 kbd {
     padding: 1px 7px;
     border: 1px solid var(--control-line);
