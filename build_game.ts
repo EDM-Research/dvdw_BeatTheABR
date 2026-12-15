@@ -4,8 +4,8 @@ const localScores = process.argv.includes('--local');
 await Bun.build({
   entrypoints: ["./game/index.ts", "./game/scoreboard.ts", "./game/theme.ts"],
   outdir: "./dist",
-  minify: false,
-  sourcemap: "inline",
+  minify: true,
+  sourcemap: "none",
   target: "browser",
   define: { LOCAL_SCORES: String(localScores) },
   plugins: [ /* ... */]
