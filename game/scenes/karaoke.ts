@@ -71,7 +71,7 @@ export class KaraokeScene extends TimedScene {
         for (let i = 0; i < this.ge.video.max; i++) {
 
             const h = Margin + i * lineHeight;
-            const l = new Phaser.Geom.Line(0, h, Width, h);
+            const l = new ph.Geom.Line(0, h, Width, h);
 
             this.lines?.push(l);
 
@@ -89,20 +89,28 @@ export class KaraokeScene extends TimedScene {
         this.addTimerText();
 
         this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
+            // after the round the keys belong to the page again, for the name field
+            if (this.ended) {
+                return;
+            }
+
             let index = this.current;
 
-            if (event.keyCode === Phaser.Input.Keyboard.KeyCodes.SPACE && !this.ended) {
+            if (event.code === 'Space') {
                 event.preventDefault();
-                this.started = true;
-                this.ge.video.change(this.current);
-                this.ge.video.play();
-            } else if (event.keyCode === Phaser.Input.Keyboard.KeyCodes.UP && !this.ended) {
+                // a repeated key press must not restart the video
+                if (!this.started) {
+                    this.started = true;
+                    this.ge.video.change(this.current);
+                    this.ge.video.play();
+                }
+            } else if (event.code === 'ArrowUp') {
                 event.preventDefault();
                 index = Math.max(0, this.current - 1);
-            } else if (event.keyCode === Phaser.Input.Keyboard.KeyCodes.DOWN && !this.ended) {
+            } else if (event.code === 'ArrowDown') {
                 event.preventDefault();
                 index = Math.min(this.ge.video.max - 1, this.current + 1);
-            } else if ([Phaser.Input.Keyboard.KeyCodes.LEFT, Phaser.Input.Keyboard.KeyCodes.RIGHT, Phaser.Input.Keyboard.KeyCodes.TAB].includes(event.keyCode)) {
+            } else if (['ArrowLeft', 'ArrowRight', 'Tab'].includes(event.code)) {
                 event.preventDefault();
             }
 
@@ -154,23 +162,18 @@ export class KaraokeScene extends TimedScene {
                 this.ge.controls.score += delta * this.diffMod * (this.ge.video.max - this.current) / 1000;
             }
 
-            if (this.physics.world.overlap(this.pointerPlay, this.users)) {
-                for (let i = 0; i < this.users.length; i++) {
-                    const u = this.users[i];
-                    if (this.physics.world.overlap(this.pointerPlay, u)) {
-                        u.setVisible(false);
-                        u.setY(Height * 2);
-                        this.ge.controls.score = Math.max(0, this.ge.controls.score - 50);
-                        break;
-                    }
-                }
+            const hit = this.users.find(u => this.physics.world.overlap(this.pointerPlay, u));
+            if (hit) {
+                hit.setVisible(false);
+                hit.setY(Height * 2);
+                this.ge.controls.score = Math.max(0, this.ge.controls.score - 50);
             }
 
             let newest = this.errors[this.errors.length - 1];
             if (!newest || newest.body.position.x + newest.body.width < Width + KaraokeScene.ErrorBuffer) {
                 //new error
-                let rnd = ph.Math.RandomXYZ(new ph.Math.Vector3()).add(new ph.Math.Vector3(1, 1, 1)).divide(new ph.Math.Vector3(2, 2, 2));
-                let index = this.chances.findIndex((v: number) => { return v >= rnd.x; });
+                const roll = Math.random();
+                let index = this.chances.findIndex((v: number) => { return v >= roll; });
 
                 let nx = KaraokeScene.ErrorStart;
                 if (newest && newest.body.position.x + newest.body.width > KaraokeScene.ErrorStart) {
@@ -191,7 +194,7 @@ export class KaraokeScene extends TimedScene {
 
                 // Users sit on the lowest line. Skip one if the error leaves only
                 // that line free, because it could not be avoided.
-                if (index !== this.ge.video.max - 2 && rnd.y > 0.5) {
+                if (index !== this.ge.video.max - 2 && Math.random() > 0.5) {
                     let us = this.physics.add.sprite(nx, this.lines[this.ge.video.max - 1].y1 - 50, 'angry');
                     us.setOrigin(0, 0);
                     us.body.updateFromGameObject();

@@ -2,6 +2,7 @@
 /// <reference lib="dom.iterable" />
 import { ControlsElement } from "./controls";
 import { GameElement } from "./game";
+import { QualityLevels } from "./rules";
 import { VideoElement } from "./video";
 
 let videoparent = document.getElementById('video');
@@ -20,6 +21,11 @@ let video = new VideoElement(videoparent,
     // start
     './videos/loading.mp4',
   ]);
+
+// the score limits on the server are computed from this number
+if (video.max !== QualityLevels) {
+  throw Error(`rules.ts expects ${QualityLevels} video qualities, index.ts lists ${video.max}`);
+}
 
 let controlsparent = document.getElementById('controls');
 if (!controlsparent) {

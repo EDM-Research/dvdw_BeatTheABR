@@ -44,7 +44,7 @@ export class DemoScene extends Scene {
         for (let i = 0; i < this.ge.video.max; i++) {
 
             const h = Margin + i * lineHeight;
-            const l = new Phaser.Geom.Line(0, h, Width, h);
+            const l = new ph.Geom.Line(0, h, Width, h);
 
             this.lines?.push(l);
 
@@ -61,7 +61,7 @@ export class DemoScene extends Scene {
         this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
             let index = this.current;
 
-            if (event.keyCode === Phaser.Input.Keyboard.KeyCodes.SPACE) {
+            if (event.code === 'Space') {
                 event.preventDefault();
                 this.playing = !this.playing;
                 if (this.playing) {
@@ -70,10 +70,10 @@ export class DemoScene extends Scene {
                 } else {
                     this.ge.video.change(this.ge.video.loading);
                 }
-            } else if (event.keyCode === Phaser.Input.Keyboard.KeyCodes.UP) {
+            } else if (event.code === 'ArrowUp') {
                 event.preventDefault();
                 index = Math.max(0, this.current - 1);
-            } else if (event.keyCode === Phaser.Input.Keyboard.KeyCodes.DOWN) {
+            } else if (event.code === 'ArrowDown') {
                 event.preventDefault();
                 index = Math.min(this.ge.video.max - 1, this.current + 1);
             }

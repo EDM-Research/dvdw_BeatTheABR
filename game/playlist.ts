@@ -1,7 +1,7 @@
 import type { VideoInfo } from "./controls";
 
 /** The games, as listed beside the player. */
-export const Videos: Record<string, VideoInfo> = {
+export const Playlist: Record<string, VideoInfo> = {
     demo: {
         title: 'Demo',
         summary: 'See what each quality looks like',

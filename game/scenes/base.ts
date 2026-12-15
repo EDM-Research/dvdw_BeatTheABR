@@ -55,7 +55,7 @@ export abstract class TimedScene extends Scene {
     }
 
     protected addTimerText() {
-        this.timerText = this.add.text(14, 28, 'Time Left: ', TextStyle);
+        this.timerText = this.add.text(14, 28, 'Time left: ', TextStyle);
     }
 
     protected showTimeLeft() {
@@ -71,6 +71,7 @@ export abstract class TimedScene extends Scene {
         }
         this.difficulty = this.ge.controls.difficulty;
         this.diffMod = Difficulties[this.difficulty];
+        this.ge.controls.lockDifficulty(true);
         return true;
     }
 

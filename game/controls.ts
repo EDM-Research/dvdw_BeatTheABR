@@ -44,12 +44,15 @@ export class ControlsElement {
 
     /** The selected game. */
     state = '';
-    difficulty: Difficulty = 'Easy';
+    difficulty: Difficulty = 'Medium';
     onStateChange: (state: string) => void = () => { };
 
     private chips: HTMLElement;
     private playlist: HTMLElement;
     private cards: Record<string, HTMLButtonElement> = {};
+    private progressBar: HTMLElement | null = null;
+    private shownScore = '';
+    private shownProgress = '';
     private videos: Record<string, VideoInfo> = {};
 
     /** Set while a finished round waits to be submitted. */
@@ -94,6 +97,14 @@ export class ControlsElement {
         this.nameInput.disabled = true;
         this.scoreSubmit.disabled = true;
         this.scoreSubmit.innerText = 'Submit score';
+        this.lockDifficulty(false);
+    }
+
+    /** The difficulty cannot change during a round, so the chips are disabled. */
+    public lockDifficulty(locked: boolean) {
+        for (const chip of this.chips.children) {
+            (chip as HTMLButtonElement).disabled = locked;
+        }
     }
 
     private async submitScore() {
@@ -132,7 +143,12 @@ export class ControlsElement {
 
     public set score(v: number) {
         this.scoreValue = v;
-        this.scoreElement.textContent = String(Math.round(this.scoreValue));
+        // called every frame, so only touch the page on a change
+        const shown = String(Math.round(v));
+        if (shown !== this.shownScore) {
+            this.shownScore = shown;
+            this.scoreElement.textContent = shown;
+        }
     }
 
     public enableScoreSubmit(difficulty: Difficulty) {
@@ -143,9 +159,11 @@ export class ControlsElement {
 
     /** How far the round is, from 0 to 1. */
     public setProgress(fraction: number) {
-        const bar = document.getElementById('progress');
-        if (bar) {
-            bar.style.width = `${fraction * 100}%`;
+        this.progressBar ??= document.getElementById('progress');
+        const width = `${(fraction * 100).toFixed(1)}%`;
+        if (this.progressBar && width !== this.shownProgress) {
+            this.shownProgress = width;
+            this.progressBar.style.width = width;
         }
     }
 

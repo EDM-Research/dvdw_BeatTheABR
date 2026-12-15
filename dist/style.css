@@ -212,6 +212,7 @@ kbd {
 .chips { display: flex; gap: 8px; }
 .chip { height: 32px; padding: 0 14px; border-radius: 8px; background: var(--surface-hover); font-weight: 500; }
 .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.chip:disabled { opacity: .55; cursor: not-allowed; }
 
 .video-card {
     display: flex;

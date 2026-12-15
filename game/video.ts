@@ -1,3 +1,12 @@
+/** Starts a video. Playing can be interrupted by a pause, which is not an error. */
+function startPlaying(vid: HTMLVideoElement) {
+    vid.play()?.catch((error: unknown) => {
+        if ((error as DOMException)?.name !== 'AbortError') {
+            console.warn('play error', error);
+        }
+    });
+}
+
 export class VideoElement {
     videos: HTMLVideoElement[];
     sources: string[];
@@ -18,7 +27,7 @@ export class VideoElement {
             let vid = document.createElement('video');
             vid.src = vs;
             vid.poster = './videos/blank.png';
-            vid.style.display = ' none';
+            vid.style.display = 'none';
             vid.muted = true; //TODO
             //loading
             if (i === this.sources.length - 2) {
@@ -66,11 +75,7 @@ export class VideoElement {
         });
         let vid = this.videos[this.current];
         vid.style.display = 'block';
-        try {
-            vid.play();
-        } catch {
-            console.warn('play error');
-        }
+        startPlaying(vid);
     }
 
     public pause() {
@@ -81,11 +86,7 @@ export class VideoElement {
         });
         let vid = this.videos[this.current];
         vid.style.display = 'block';
-        try {
-            vid.pause();
-        } catch {
-            console.warn('play error');
-        }
+        vid.pause();
     }
 
     public load() {
@@ -119,7 +120,7 @@ export class VideoElement {
         if (fvid.paused) {
             tvid.pause();
         } else {
-            tvid.play();
+            startPlaying(tvid);
         }
         fvid.style.display = 'none';
         tvid.style.display = 'block';

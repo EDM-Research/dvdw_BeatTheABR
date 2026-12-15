@@ -24,8 +24,9 @@ export class FlappyScene extends TimedScene {
     static readonly PipeBuffer = 100;
     static readonly PipeSpacer = 100;
     static readonly PipeWidth = 100;
-    static readonly PipeDMin = 100;
-    static readonly PipeDMax = 100;
+    /** The gap between a ceiling pipe and a ground pipe: at least GapMin, at most GapMin + GapRange. */
+    static readonly PipeGapMin = 100;
+    static readonly PipeGapRange = 100;
 
     static readonly BufferTime = 200;
 
@@ -78,16 +79,18 @@ export class FlappyScene extends TimedScene {
         this.addTimerText();
 
         this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
-            if (event.keyCode === Phaser.Input.Keyboard.KeyCodes.SPACE && !this.ended) {
+            // after the round the keys belong to the page again, for the name field
+            if (this.ended) {
+                return;
+            }
+            if (event.code === 'Space') {
                 event.preventDefault();
                 this.started = true;
                 if (Date.now() - this.lastJump > FlappyScene.JumpTime) {
                     this.bird?.setVelocityY(-FlappyScene.Jump);
-                    //this.bird?.setAccelerationY(FlappyScene.Gravity);
-
                     this.lastJump = Date.now();
                 }
-            } else if ([Phaser.Input.Keyboard.KeyCodes.UP, Phaser.Input.Keyboard.KeyCodes.DOWN, Phaser.Input.Keyboard.KeyCodes.LEFT, Phaser.Input.Keyboard.KeyCodes.RIGHT, Phaser.Input.Keyboard.KeyCodes.TAB].includes(event.keyCode)) {
+            } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(event.code)) {
                 event.preventDefault();
             }
         });
@@ -183,31 +186,29 @@ export class FlappyScene extends TimedScene {
 
         if (rm) {
             [this.ceilingPipes, this.groundPipes].forEach((pipes) => {
-                pipes[0].destroy();
-                pipes = pipes.splice(0, 1);
+                pipes.shift()?.destroy();
             });
         }
 
         if (np) {
-            let rnd = ph.Math.RandomXYZ(new ph.Math.Vector3()).add(new ph.Math.Vector3(1, 1, 1)).divide(new ph.Math.Vector3(2, 2, 2));
             let end: ph.Types.Physics.Arcade.ImageWithDynamicBody | undefined = this.ceilingPipes[this.ceilingPipes.length - 1];
             let nx = FlappyScene.PipeStart;
             if (end && end.body.position.x + end.body.width > FlappyScene.PipeStart) {
                 nx = end.body.position.x + end.body.width + FlappyScene.PipeSpacer;
             }
 
-            let w = FlappyScene.PipeWidth + FlappyScene.PipeWidth * rnd.z;
+            let w = FlappyScene.PipeWidth + FlappyScene.PipeWidth * Math.random();
 
             //celing
             let cp = this.physics.add.image(nx, 0, 'red50');
-            let cy = rnd.x / 2 * Height;
+            let cy = Math.random() / 2 * Height;
             cp.setScale(w, cy);
             cp.setOrigin(0, 0);
             cp.body.updateFromGameObject();
             this.ceilingPipes.push(cp);
 
             //ground
-            let gy = FlappyScene.PipeDMin + ph.Math.Between(0, FlappyScene.PipeDMax);
+            let gy = FlappyScene.PipeGapMin + ph.Math.Between(0, FlappyScene.PipeGapRange);
             let gp = this.physics.add.image(nx, cy + gy, 'green50');
             gp.setScale(w, Height - gy);
             gp.setOrigin(0, 0);
