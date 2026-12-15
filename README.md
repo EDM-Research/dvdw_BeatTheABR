@@ -1,6 +1,16 @@
 # Beat The ABR
 
-![Main screen Image](screen.png)
+![Main screen with the demo](screen.png)
+
+## Games
+
+**Flappy ABR**: flap to keep the stream in the air. Hitting the top makes the video buffer, hitting the bottom drops the quality.
+
+![Flappy ABR, halfway through a round](screen-flappy.png)
+
+**Bit Rate Optimizer**: pick the best quality in time. Higher quality scores more, red blocks make the video buffer, angry viewers cost 50 points.
+
+![Bit Rate Optimizer, halfway through a round](screen-karaoke.png)
 
 ## Videos
 
